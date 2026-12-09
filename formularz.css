@@ -513,3 +513,29 @@ input:disabled {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.rok-archiwum {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.rok-archiwum summary {
+  font-weight: 600;
+}
+.rok-archiwum a {
+  color: var(--green);
+}
+.rok-archiwum img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pliki {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px 18px;
+  font-size: 13px;
+}

@@ -152,6 +152,26 @@ test("brak danych wyłącza przycisk zamiast pokazywać puste rachunki", (t) => 
   assert.equal(d.querySelector("button[type=submit]").disabled, true);
   assert.match(d.getElementById("zakres-danych").textContent, /Brak pliku/);
 });
+test("archiwum linkuje istniejące CSV i heatmapy każdego roku", (t) => {
+  const { d } = strona(t);
+  const lata = [...d.querySelectorAll("#archiwum details")];
+  assert.deepEqual(
+    lata.map((e) => e.querySelector("summary").textContent.slice(0, 4)),
+    ["2026", "2025"],
+  );
+  assert.equal(lata[0].open, true);
+  assert.equal(lata[1].open, false);
+  const linki = [...d.querySelectorAll("#archiwum a, #archiwum img")].map(
+    (e) => e.getAttribute("href") || e.getAttribute("src"),
+  );
+  assert.ok(linki.includes("tge_rdn_hourly_2026-11.csv"));
+  assert.ok(linki.includes("tge_rdn_heatmap_2026_all.png"));
+  for (const ref of linki) assert.ok(fs.existsSync(path.join(katalog, ref)), ref);
+});
+test("bez danych archiwum pokazuje komunikat", (t) => {
+  const { d } = strona(t, undefined, false, true);
+  assert.match(d.getElementById("archiwum").textContent, /Brak pliku danych/);
+});
 test("etykiety i zasoby lokalne są kompletne, identyfikatory unikalne", (t) => {
   const { d } = strona(t);
   const ids = [...d.querySelectorAll("[id]")].map((e) => e.id);

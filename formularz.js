@@ -29,6 +29,73 @@ if (dane && silnik) {
     "Brak pliku danych lub silnika. Umieść dane_rdn.js i silnik.js obok index.html.";
 }
 
+// Linki do miesięcznych CSV i heatmap PNG, które leżą obok index.html.
+// Lista wynika z zakresu dane_rdn.js, więc nowe miesiące dochodzą same.
+function pokazArchiwum() {
+  const archiwum = document.getElementById("archiwum");
+  if (!dane) {
+    archiwum.textContent = "Brak pliku danych — lista plików niedostępna.";
+    return;
+  }
+  const nazwy = ["styczeń", "luty", "marzec", "kwiecień", "maj", "czerwiec",
+    "lipiec", "sierpień", "wrzesień", "październik", "listopad", "grudzień"];
+  const link = (href, tekst, pobierz = false) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = tekst;
+    if (pobierz) a.download = "";
+    return a;
+  };
+  const lata = new Map();
+  const indeks = (data) => {
+    const [r, m] = data.split("-").map(Number);
+    return r * 12 + m - 1;
+  };
+  for (let i = indeks(dane.od); i <= indeks(dane.do); i++) {
+    const r = Math.floor(i / 12);
+    if (!lata.has(r)) lata.set(r, []);
+    lata.get(r).push((i % 12) + 1);
+  }
+  const najnowszy = Math.max(...lata.keys());
+  for (const [rok, miesiace] of [...lata].reverse()) {
+    const blok = document.createElement("details");
+    blok.className = "rok-archiwum";
+    blok.open = rok === najnowszy;
+    const tytul = document.createElement("summary");
+    tytul.textContent = `${rok}: ${nazwy[miesiace[0] - 1]} – ${nazwy[miesiace.at(-1) - 1]}`;
+    const siatka = `tge_rdn_heatmap_${rok}_all.png`;
+    const obraz = document.createElement("img");
+    obraz.src = siatka;
+    obraz.loading = "lazy";
+    obraz.alt = `Heatmapa godzinowych cen TGE RDN w ${rok} r., miesiące w siatce 4 × 3`;
+    const podglad = link(siatka, "");
+    podglad.append(obraz);
+    const roczne = document.createElement("p");
+    roczne.append(
+      "Heatmapa roczna: ",
+      link(siatka, "siatka PNG"),
+      " · ",
+      link(`tge_rdn_heatmap_${rok}_column.png`, "kolumna PNG"),
+    );
+    const lista = document.createElement("ul");
+    lista.className = "pliki";
+    for (const m of miesiace) {
+      const plik = `${rok}-${String(m).padStart(2, "0")}`;
+      const li = document.createElement("li");
+      li.append(
+        `${nazwy[m - 1]} `,
+        link(`tge_rdn_hourly_${plik}.csv`, "CSV", true),
+        " · ",
+        link(`tge_rdn_heatmap_${plik}.png`, "PNG"),
+      );
+      lista.append(li);
+    }
+    blok.append(tytul, roczne, lista, podglad);
+    archiwum.append(blok);
+  }
+}
+pokazArchiwum();
+
 function komunikat(tekst, blad = false) {
   statusZapisu.textContent = tekst;
   statusZapisu.classList.toggle("blad", blad);

@@ -60,10 +60,12 @@ def grid(year: int, pivots: dict):
             continue
         im = draw_month(ax, pivots[month], title, tick_fs=(6, 6), label_fs=8, title_fs=12, value_fs=4)
 
-    cbar = fig.colorbar(im, ax=axes, orientation='horizontal', fraction=0.02, pad=0.04)
+    # Najpierw układ miesięcy, potem pasek w zarezerwowanym pasie na dole —
+    # colorbar(ax=axes) z tight_layout nakładał się na ostatni rząd.
+    plt.tight_layout(rect=[0, 0.04, 1, 0.97])
+    cax = fig.add_axes([0.25, 0.018, 0.5, 0.008])
+    cbar = fig.colorbar(im, cax=cax, orientation='horizontal')
     cbar.set_label('Price (PLN/MWh)', fontsize=12)
-
-    plt.tight_layout(rect=[0, 0.03, 1, 0.97])
     out = f'tge_rdn_heatmap_{year}_all.png'
     plt.savefig(out, dpi=150)
     plt.close()
@@ -79,11 +81,12 @@ def column(year: int, pivots: dict):
         im = draw_month(ax, pivots[month], f'{calendar.month_name[month]} {year}',
                         tick_fs=(8, 7), label_fs=10, title_fs=14, value_fs=5)
 
-    # Colorbar na dole
-    cbar = fig.colorbar(im, ax=axes, orientation='horizontal', fraction=0.01, pad=0.02, aspect=50)
+    # Colorbar na dole, w pasie zarezerwowanym przez tight_layout
+    bok = 1.2 / fig.get_figheight()          # ~1,2 cala na pasek z opisem
+    plt.tight_layout(rect=[0, bok, 1, 0.995])
+    cax = fig.add_axes([0.2, bok * 0.55, 0.6, bok * 0.15])
+    cbar = fig.colorbar(im, cax=cax, orientation='horizontal')
     cbar.set_label('Price (PLN/MWh)', fontsize=12)
-
-    plt.tight_layout(rect=[0, 0.01, 1, 0.995])
     out = f'tge_rdn_heatmap_{year}_column.png'
     plt.savefig(out, dpi=150)
     plt.close()
