@@ -102,11 +102,18 @@ def fetch_day(delivery: date, url_template: str, check_header: bool):
         if len(cells) >= 3:
             # Pierwsza kolumna: czas (np. "0-1")
             time_text = cells[0].text_content().strip()
-            time_match = re.match(r"(\d{1,2})-(\d{1,2})", time_text)
+            time_match = re.fullmatch(r"(\d{1,2})-(\d{1,2})(a?)", time_text)
             if not time_match:
                 continue
             h_from = int(time_match.group(1))
             h_to = int(time_match.group(2))
+            if time_match.group(3):
+                # Przy zmianie czasu TGE oznacza dodatkową godzinę jako 2-2a.
+                # W formacie CSV zapisujemy ją jako drugą instancję 1-2.
+                if h_from != h_to or h_from == 0:
+                    raise RuntimeError(f"{delivery}: nieznany przedział godziny {time_text!r}")
+                h_to = h_from
+                h_from -= 1
 
             # Druga kolumna: cena
             price_text = cells[1].text_content().strip()

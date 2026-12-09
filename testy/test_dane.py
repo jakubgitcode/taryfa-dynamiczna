@@ -119,6 +119,23 @@ class ParserTest(unittest.TestCase):
         self.assertIn('2024-12-31', get.call_args.args[0])
         self.assertEqual(r[0], (0, 1, 123.45, 1000.5))
 
+    def test_interwal_2_2a_jest_druga_godzina_1_2_w_dobie_25h(self):
+        etykiety = [f'{h}-{h + 1}' for h in range(24)]
+        etykiety[2:3] = ['2-2a', '2-3']
+        rows = ''.join(
+            f'<tr><td>{etykieta}</td><td>123,45</td><td>1 000,5</td></tr>'
+            for etykieta in etykiety
+        )
+        strona = SimpleNamespace(
+            content=f'<table id="footable_kontrakty_godzinowe"><tbody>{rows}</tbody></table>'.encode()
+        )
+        with patch.object(pobierz, 'get', return_value=strona):
+            wynik = pobierz.fetch_day(date(2026, 10, 25), pobierz.URL_NEW, False)
+
+        self.assertEqual(len(wynik), 25)
+        self.assertEqual(wynik[2], (1, 2, 123.45, 1000.5))
+        self.assertEqual(wynik[3], (2, 3, 123.45, 1000.5))
+
     def test_bledny_naglowek(self):
         with patch.object(pobierz, 'get', return_value=self.strona('dla dostawy w dniu 02-01-2025')):
             with self.assertRaises(RuntimeError):

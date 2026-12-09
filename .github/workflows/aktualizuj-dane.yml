@@ -51,7 +51,24 @@ jobs:
           elif [ -n "$MIESIAC$ROK" ]; then
             bash ./start.sh "$MIESIAC" "$ROK"
           else
-            bash ./start.sh
+            # Uzupełnij wszystkie brakujące miesiące do poprzedniego, bo
+            # eksporter strony wymaga ciągłego zakresu danych.
+            poprzedni=$(date -d "$(date +%Y-%m-01) -1 day" +%Y-%m)
+            cel_rok=${poprzedni%-*}
+            cel_miesiac=$((10#${poprzedni#*-}))
+            rok=2025
+            miesiac=1
+            while (( rok < cel_rok || (rok == cel_rok && miesiac <= cel_miesiac) )); do
+              csv=$(printf 'tge_rdn_hourly_%04d-%02d.csv' "$rok" "$miesiac")
+              if [ ! -f "$csv" ]; then
+                bash ./start.sh "$miesiac" "$rok"
+              fi
+              miesiac=$((miesiac + 1))
+              if (( miesiac > 12 )); then
+                miesiac=1
+                rok=$((rok + 1))
+              fi
+            done
           fi
 
       - name: Commit i push
